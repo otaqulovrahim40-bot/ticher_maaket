@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Teacher Academy — Find expert tutors for any subject. English, Math, Science, Korean and more.">
+    <title>{% block title %}Teacher Academy{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.4s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+                <!-- Logo -->
+                <a href="/" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:shadow-indigo-500/50 transition-all duration-300">
+                        <span class="text-white text-lg font-bold">T</span>
+                    </div>
+                    <span class="text-lg font-bold text-white">Teacher <span class="text-indigo-400">Academy</span></span>
+                </a>
+
+                <!-- Desktop Nav Links -->
+                <div class="hidden md:flex items-center gap-1">
+                    <a href="/" class="nav-link {% if request.path == '/' %}nav-link-active{% endif %}">Home</a>
+                    <a href="/teachers/" class="nav-link {% if '/teachers' in request.path %}nav-link-active{% endif %}">Find Teachers</a>
+                    <a href="/subjects/list/" class="nav-link {% if '/subjects' in request.path %}nav-link-active{% endif %}">Subjects</a>
+                </div>
+
+                <!-- Auth Buttons -->
+                <div class="flex items-center gap-3">
+                    {% if user.is_authenticated %}
+                        <div class="hidden md:flex items-center gap-2">
+                            <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-full flex items-center justify-center text-sm font-bold text-white">
+                                {{ user.username|first|upper }}
+                            </div>
+                            <span class="text-sm text-slate-300 hidden lg:block">{{ user.username }}</span>
+                            {% if user.is_admin_role %}
+                                <span class="text-xs bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full font-medium">Admin</span>
+                            {% endif %}
+                        </div>
+                        {% if user.is_admin_role %}
+                            <a href="/teachers/create/" class="btn-primary text-sm hidden md:block">+ Add Teacher</a>
+                        {% endif %}
+                        <form method="post" action="/auth/logout/" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-ghost text-sm">Logout</button>
+                        </form>
+                    {% else %}
+                        <a href="/auth/login/" class="btn-ghost text-sm">Login</a>
+                        <a href="/auth/register/" class="btn-primary text-sm">Sign Up</a>
+                    {% endif %}
+
+                    <!-- Mobile menu button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-400 hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden pb-4 border-t border-slate-800 mt-2 pt-3 space-y-1">
+                <a href="/" class="mobile-nav-link">🏠 Home</a>
+                <a href="/teachers/" class="mobile-nav-link">👨‍🏫 Find Teachers</a>
+                <a href="/subjects/list/" class="mobile-nav-link">📚 Subjects</a>
+                {% if user.is_authenticated %}
+                    {% if user.is_admin_role %}
+                        <a href="/teachers/create/" class="mobile-nav-link">➕ Add Teacher</a>
+                    {% endif %}
+                    <form method="post" action="/auth/logout/">
+                        {% csrf_token %}
+                        <button type="submit" class="mobile-nav-link w-full text-left text-red-400">🚪 Logout</button>
+                    </form>
+                {% else %}
+                    <a href="/auth/login/" class="mobile-nav-link">🔑 Login</a>
+                    <a href="/auth/register/" class="mobile-nav-link">✨ Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== MESSAGES ===== -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} animate-slide-up mb-2" role="alert">
+            <div class="flex items-start justify-between gap-3">
+                <span>{{ message }}</span>
+                <button onclick="this.parentElement.parentElement.remove()" class="text-current opacity-60 hover:opacity-100 transition-opacity shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="bg-slate-900 border-t border-slate-800 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">T</span>
+                        </div>
+                        <span class="font-bold text-white">Teacher Academy</span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Connect with expert tutors for any subject. Quality education, one lesson at a time.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/" class="text-slate-400 hover:text-indigo-400 transition-colors">Home</a></li>
+                        <li><a href="/teachers/" class="text-slate-400 hover:text-indigo-400 transition-colors">Browse Teachers</a></li>
+                        <li><a href="/subjects/list/" class="text-slate-400 hover:text-indigo-400 transition-colors">All Subjects</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">Subjects</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/teachers/?subject=english" class="text-slate-400 hover:text-indigo-400 transition-colors">English</a></li>
+                        <li><a href="/teachers/?subject=math" class="text-slate-400 hover:text-indigo-400 transition-colors">Math</a></li>
+                        <li><a href="/teachers/?subject=it" class="text-slate-400 hover:text-indigo-400 transition-colors">IT & Programming</a></li>
+                        <li><a href="/teachers/?subject=korean" class="text-slate-400 hover:text-indigo-400 transition-colors">Korean</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-8 pt-6 text-center text-slate-500 text-sm">
+                © 2024 Teacher Academy. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        if (btn && menu) {
+            btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+        }
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(el => {
+                el.style.transition = 'opacity 0.5s ease';
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 500);
+            });
+        }, 5000);
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

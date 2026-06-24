@@ -1,0 +1,140 @@
+/* =============================================
+   Teacher Academy — Global Styles
+   Uses Tailwind CDN for utilities.
+   This file adds custom components only.
+   ============================================= */
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0f172a; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* ---- Smooth Scroll ---- */
+html { scroll-behavior: smooth; }
+
+/* ---- Selection ---- */
+::selection { background: rgba(99, 102, 241, 0.3); color: #fff; }
+
+/* ---- Nav Links ---- */
+.nav-link {
+    @apply px-3 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-all duration-200;
+}
+.nav-link-active {
+    @apply text-white bg-slate-800;
+}
+.mobile-nav-link {
+    @apply block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all;
+}
+
+/* ---- Buttons ---- */
+.btn-primary {
+    @apply inline-flex items-center justify-center gap-2
+           bg-gradient-to-r from-indigo-600 to-violet-600
+           hover:from-indigo-500 hover:to-violet-500
+           active:from-indigo-700 active:to-violet-700
+           text-white font-semibold
+           px-5 py-2.5 rounded-xl
+           shadow-lg shadow-indigo-500/20
+           hover:shadow-indigo-500/30
+           transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-indigo-500/50;
+}
+
+.btn-ghost {
+    @apply inline-flex items-center justify-center gap-2
+           text-slate-300 hover:text-white
+           border border-slate-700 hover:border-slate-500
+           px-4 py-2 rounded-xl text-sm font-medium
+           transition-all duration-200
+           focus:outline-none;
+}
+
+/* ---- Form Inputs ---- */
+.form-input {
+    @apply w-full bg-slate-800 border border-slate-700 text-white
+           placeholder-slate-500
+           px-4 py-2.5 rounded-xl text-sm
+           focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20
+           transition-all duration-200;
+}
+
+.form-label {
+    @apply block text-sm font-medium text-slate-300 mb-1.5;
+}
+
+.form-error {
+    @apply text-red-400 text-xs mt-1.5 flex items-center gap-1;
+}
+
+/* ---- Alert Messages ---- */
+.alert {
+    @apply rounded-xl p-4 text-sm font-medium border;
+}
+.alert-success {
+    @apply bg-emerald-500/10 text-emerald-300 border-emerald-500/20;
+}
+.alert-error {
+    @apply bg-red-500/10 text-red-300 border-red-500/20;
+}
+.alert-warning {
+    @apply bg-amber-500/10 text-amber-300 border-amber-500/20;
+}
+.alert-info {
+    @apply bg-blue-500/10 text-blue-300 border-blue-500/20;
+}
+.alert-debug {
+    @apply bg-slate-500/10 text-slate-300 border-slate-500/20;
+}
+
+/* ---- Level Badges ---- */
+.level-badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold;
+}
+.level-beginner {
+    @apply bg-emerald-500/20 text-emerald-300 border border-emerald-500/30;
+}
+.level-intermediate {
+    @apply bg-blue-500/20 text-blue-300 border border-blue-500/30;
+}
+.level-advanced {
+    @apply bg-violet-500/20 text-violet-300 border border-violet-500/30;
+}
+.level-expert {
+    @apply bg-amber-500/20 text-amber-300 border border-amber-500/30;
+}
+
+/* ---- Cards hover effects ---- */
+.subject-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+    padding: 1px;
+    background: linear-gradient(135deg, transparent 40%, rgba(99, 102, 241, 0.3));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+.subject-card:hover::before {
+    opacity: 1;
+}
+
+/* ---- Text clamp utilities ---- */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ---- Gradient text ---- */
+.gradient-text {
+    background: linear-gradient(135deg, #818cf8, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}

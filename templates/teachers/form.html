@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} — Teacher Academy{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-sm text-slate-400 mb-8">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+        <a href="/teachers/" class="hover:text-white transition-colors">Teachers</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+        <span class="text-white">{{ action }}</span>
+    </nav>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-indigo-600/20 to-violet-600/20 border-b border-slate-800 px-8 py-6">
+            <h1 class="text-2xl font-bold text-white">{{ action }}</h1>
+            <p class="text-slate-400 text-sm mt-1">Fill in the details below to {{ teacher|yesno:"update,add" }} the teacher profile.</p>
+        </div>
+
+        <!-- Form -->
+        <form method="post" enctype="multipart/form-data" class="px-8 py-8 space-y-6">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl p-4 text-sm">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <!-- Basic Info Section -->
+            <div>
+                <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-1 h-4 bg-indigo-500 rounded-full inline-block"></span>
+                    Basic Information
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Full Name -->
+                    <div class="sm:col-span-2">
+                        <label class="form-label" for="{{ form.full_name.id_for_label }}">Full Name *</label>
+                        <input type="text" name="{{ form.full_name.html_name }}" id="{{ form.full_name.id_for_label }}"
+                               value="{{ form.full_name.value|default:'' }}"
+                               placeholder="e.g. John Smith"
+                               class="form-input {% if form.full_name.errors %}border-red-500{% endif %}">
+                        {% if form.full_name.errors %}<p class="form-error">{{ form.full_name.errors|join:', ' }}</p>{% endif %}
+                    </div>
+
+                    <!-- Subject -->
+                    <div>
+                        <label class="form-label" for="{{ form.subject.id_for_label }}">Subject *</label>
+                        <select name="{{ form.subject.html_name }}" id="{{ form.subject.id_for_label }}"
+                                class="form-input {% if form.subject.errors %}border-red-500{% endif %}">
+                            <option value="">Select a subject...</option>
+                            {% for value, label in form.subject.field.choices %}
+                            {% if value %}
+                            <option value="{{ value }}" {% if form.subject.value|stringformat:'s' == value|stringformat:'s' %}selected{% endif %}>{{ label }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                        {% if form.subject.errors %}<p class="form-error">{{ form.subject.errors|join:', ' }}</p>{% endif %}
+                    </div>
+
+                    <!-- Level -->
+                    <div>
+                        <label class="form-label" for="{{ form.level.id_for_label }}">Teaching Level *</label>
+                        <select name="{{ form.level.html_name }}" id="{{ form.level.id_for_label }}"
+                                class="form-input {% if form.level.errors %}border-red-500{% endif %}">
+                            {% for value, label in form.level.field.choices %}
+                            <option value="{{ value }}" {% if form.level.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if form.level.errors %}<p class="form-error">{{ form.level.errors|join:', ' }}</p>{% endif %}
+                    </div>
+
+                    <!-- Phone -->
+                    <div>
+                        <label class="form-label" for="{{ form.phone.id_for_label }}">Phone Number *</label>
+                        <input type="text" name="{{ form.phone.html_name }}" id="{{ form.phone.id_for_label }}"
+                               value="{{ form.phone.value|default:'' }}"
+                               placeholder="+1 234 567 8900"
+                               class="form-input {% if form.phone.errors %}border-red-500{% endif %}">
+                        {% if form.phone.errors %}<p class="form-error">{{ form.phone.errors|join:', ' }}</p>{% endif %}
+                    </div>
+
+                    <!-- Experience -->
+                    <div>
+                        <label class="form-label" for="{{ form.experience.id_for_label }}">Experience (years) *</label>
+                        <input type="number" name="{{ form.experience.html_name }}" id="{{ form.experience.id_for_label }}"
+                               value="{{ form.experience.value|default:'1' }}"
+                               min="0" max="50"
+                               class="form-input {% if form.experience.errors %}border-red-500{% endif %}">
+                        {% if form.experience.errors %}<p class="form-error">{{ form.experience.errors|join:', ' }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing & Rating -->
+            <div>
+                <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-1 h-4 bg-amber-500 rounded-full inline-block"></span>
+                    Pricing & Rating
+                </h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label" for="{{ form.lesson_price.id_for_label }}">Lesson Price ($) *</label>
+                        <input type="number" name="{{ form.lesson_price.html_name }}" id="{{ form.lesson_price.id_for_label }}"
+                               value="{{ form.lesson_price.value|default:'0.00' }}"
+                               min="0" step="0.01" placeholder="25.00"
+                               class="form-input {% if form.lesson_price.errors %}border-red-500{% endif %}">
+                        {% if form.lesson_price.errors %}<p class="form-error">{{ form.lesson_price.errors|join:', ' }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="form-label" for="{{ form.rating.id_for_label }}">Rating (1.0 – 5.0) *</label>
+                        <input type="number" name="{{ form.rating.html_name }}" id="{{ form.rating.id_for_label }}"
+                               value="{{ form.rating.value|default:'5.0' }}"
+                               min="1.0" max="5.0" step="0.1" placeholder="4.5"
+                               class="form-input {% if form.rating.errors %}border-red-500{% endif %}">
+                        {% if form.rating.errors %}<p class="form-error">{{ form.rating.errors|join:', ' }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- About & Certificates -->
+            <div>
+                <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-1 h-4 bg-emerald-500 rounded-full inline-block"></span>
+                    Bio & Qualifications
+                </h2>
+                <div class="space-y-4">
+                    <!-- Description -->
+                    <div>
+                        <label class="form-label" for="{{ form.description.id_for_label }}">About the Teacher *</label>
+                        <textarea name="{{ form.description.html_name }}" id="{{ form.description.id_for_label }}"
+                                  rows="5"
+                                  placeholder="Tell students about your teaching style, experience, and approach..."
+                                  class="form-input resize-none {% if form.description.errors %}border-red-500{% endif %}">{{ form.description.value|default:'' }}</textarea>
+                        {% if form.description.errors %}<p class="form-error">{{ form.description.errors|join:', ' }}</p>{% endif %}
+                    </div>
+
+                    <!-- Certificates -->
+                    <div>
+                        <label class="form-label" for="{{ form.certificates.id_for_label }}">Certificates & Qualifications</label>
+                        <textarea name="{{ form.certificates.html_name }}" id="{{ form.certificates.id_for_label }}"
+                                  rows="4"
+                                  placeholder="IELTS Certificate (Band 8)&#10;TEFL Certificate&#10;Bachelor in Education"
+                                  class="form-input resize-none">{{ form.certificates.value|default:'' }}</textarea>
+                        <p class="text-xs text-slate-500 mt-1">One certificate per line</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Image -->
+            <div>
+                <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-1 h-4 bg-rose-500 rounded-full inline-block"></span>
+                    Profile Photo
+                </h2>
+                {% if teacher and teacher.profile_image %}
+                <div class="flex items-center gap-4 mb-3">
+                    <img src="{{ teacher.profile_image.url }}" alt="Current photo"
+                         class="w-20 h-20 rounded-xl object-cover border border-slate-700">
+                    <div>
+                        <p class="text-sm text-slate-400">Current photo</p>
+                        <p class="text-xs text-slate-500">Upload a new one to replace it</p>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="relative">
+                    <input type="file" name="{{ form.profile_image.html_name }}" id="{{ form.profile_image.id_for_label }}"
+                           accept="image/*"
+                           class="w-full text-slate-400 text-sm file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-medium file:bg-indigo-500/10 file:text-indigo-300 hover:file:bg-indigo-500/20 file:transition-colors cursor-pointer bg-slate-800 border border-slate-700 rounded-xl px-3 py-2">
+                    <p class="text-xs text-slate-500 mt-1.5">JPG, PNG, WEBP — recommended 400×400px</p>
+                </div>
+            </div>
+
+            <!-- Active Status -->
+            <div class="flex items-center gap-3 pt-2">
+                <input type="checkbox" name="{{ form.is_active.html_name }}" id="{{ form.is_active.id_for_label }}"
+                       class="w-4 h-4 accent-indigo-500"
+                       {% if form.is_active.value %}checked{% endif %}>
+                <label for="{{ form.is_active.id_for_label }}" class="text-slate-300 text-sm cursor-pointer">
+                    Mark as active (visible to students)
+                </label>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-800">
+                <button type="submit" class="btn-primary py-3 px-8 rounded-xl font-semibold text-center flex-1">
+                    {% if teacher %}Save Changes{% else %}Add Teacher{% endif %}
+                </button>
+                <a href="{% if teacher %}/teachers/{{ teacher.pk }}/{% else %}/teachers/{% endif %}"
+                   class="py-3 px-8 rounded-xl font-medium text-center border border-slate-700 text-slate-300 hover:border-slate-500 hover:text-white transition-all">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
